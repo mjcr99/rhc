@@ -11,6 +11,7 @@ import (
 	"github.com/urfave/cli/v2/altsrc"
 
 	"github.com/redhatinsights/rhc/internal/conf"
+	"github.com/redhatinsights/rhc/internal/i18n"
 	"github.com/redhatinsights/rhc/internal/ui"
 )
 
@@ -107,6 +108,12 @@ func beforeAction(c *cli.Context) error {
 		if err != nil {
 			slog.Debug("Unable to set no-color flag to \"true\"")
 		}
+	}
+
+	// Initialize i18n (internationalization) before any user-facing output
+	// This reads LANG environment variable and loads translation files if available
+	if err := i18n.Init(""); err != nil {
+		slog.Warn("Failed to initialize i18n", "error", err)
 	}
 
 	// Set up standard output preference: colors, icons, etc.
@@ -283,6 +290,7 @@ func main() {
 			Before:      beforeStatusAction,
 			Action:      statusAction,
 		},
+		i18nDemoCmd, // POC: Demo command for internationalization
 	}
 	app.EnableBashCompletion = true
 	app.BashComplete = BashComplete
